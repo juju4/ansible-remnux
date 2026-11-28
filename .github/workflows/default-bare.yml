@@ -102,12 +102,14 @@ jobs:
         continue-on-error: true
       - name: After script - apt
         run: |
-          apt show libtsk-dev -a
-          apt show libtsk13 -a
-          apt show libewf -a
-          apt show libewf2 -a
-          sudo apt-get install -y apt-rdepends
-          apt-rdepends libtsk-dev
+          set -x
+          apt show libtsk-dev -a || true
+          apt show libtsk13 -a || true
+          apt show libewf -a || true
+          apt show libewf2 -a || true
+          sudo apt-get update || true
+          sudo apt-get install -y apt-rdepends || true
+          apt-rdepends libtsk-dev || true
         if: ${{ always() }}
         continue-on-error: true
       - name: After script - files
