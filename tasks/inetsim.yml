@@ -1,18 +1,16 @@
 ---
 
-- name: Adding Inetsim archive signing key
-  ## inetsim.org seems unreliable
-  # apt_key: url=http://www.inetsim.org/inetsim-archive-signing-key.asc state=present
-  ansible.builtin.apt_key:
-    data: "{{ lookup('file', 'inetsim-archive-signing-key.asc') }}"
-    state: present
-  when: ansible_facts['distribution'] == 'Debian' or ansible_facts['distribution'] == 'Ubuntu'
-
 - name: Adding Inetsim repository
-  ansible.builtin.apt_repository:
-    repo: 'deb http://www.inetsim.org/debian/ binary/'
-    state: present
+  ansible.builtin.deb822_repository:
+    name: inetsim
+    types: deb
+    uris: "http://www.inetsim.org/debian/"
+    suites: binary/
+    architectures: amd64
+    signed_by: "{{ lookup('file', 'inetsim-archive-signing-key.asc') }}"
   when: ansible_facts['distribution'] == 'Debian' or ansible_facts['distribution'] == 'Ubuntu'
+  notify:
+    - Update apt cache
 
 - name: Ensure Inetsim package is present
   ansible.builtin.package:
